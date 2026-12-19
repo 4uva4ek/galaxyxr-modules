@@ -53,7 +53,11 @@ APK=/product/priv-app/secxrcontroller/secxrcontroller.apk
 JNI=/system/lib64/libsecxrcontrollerservice_jni.xrcontroller.samsung.so
 if [ -z "$CHECK_ID" ]; then
   (cd "$MODDIR" && sha256sum -c SHA256SUMS) > "$STATE/checksums.log" || fail 'Module checksum failure'
-  [ "$(sha256sum "$APK" | cut -d ' ' -f 1)" = 8130b5542c36235eb1e951b9245684299d6a7ddd1a8c95f231e8241e477673cb ] || fail 'Unsupported controller APK'
+  case "$(getprop ro.build.display.id):$(sha256sum "$APK" | cut -d ' ' -f 1)" in
+    *:8130b5542c36235eb1e951b9245684299d6a7ddd1a8c95f231e8241e477673cb) ;;
+    UML2.260301.001.I610UES3AZJ2:1915453c179e3dd6a7f131b92c38f3a38f22a73299fc5186dacd52236bddc425) ;;
+    *) fail 'Unsupported controller APK' ;;
+  esac
   [ "$(sha256sum "$JNI" | cut -d ' ' -f 1)" = 80d45131558b28107cf7e3c9a2c483bce4e2207b934e4f25e951f0fc79d1cd36 ] || fail 'Unsupported JNI library'
   TARGET=$(pidof com.sec.android.secxrcontrollerservice || true)
 else

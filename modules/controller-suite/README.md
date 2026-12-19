@@ -1,6 +1,18 @@
 # Galaxy XR Controller Suite
 
-Author: 4uva4ek. Version 0.1.4. Requires KernelSU GXR 1.0.11 or later for reviewed migration.
+**0.1.6.** The suite uses Android shell builtins for PID start times, service arguments and restart markers. The supervisor leaves live gain updates to the native Tail Velocity owner. The three workers retain unique service lookup, executable identity, restart verification, health checks every 15 passes, rollback and the one-second sleep. Standalone packages keep their own lifecycle scripts.
+
+On an SM-I610 running AZJ2, the five components passed live status checks
+after activation and after the measurement. While the headset was asleep
+on external power, the suite used 25.11% of one CPU core before the update
+and 12.61% after it. The measurements covered 155 and 151 seconds respectively
+and included completed child processes. The earlier installation reported
+0.1.4 and already had the Whitening lock retry. Streaming performance,
+thermals and physical tracking accuracy were outside this test.
+
+Run `python tools/test_controller_polls.py` for the focused host tests. Measure CPU with completed child processes included. Compare the same power state, HAL identity and settings on both sides.
+
+Author: 4uva4ek. Version 0.1.6. Requires KernelSU GXR 1.0.11 or later for reviewed migration.
 
 Components: controller-log-relief, controller-whitening, controller-timestamp-precision, hal-cache-bypass, tail-velocity.
 

@@ -1,5 +1,12 @@
 # Galaxy XR Controller Suite
 
+## 0.1.6 - 2026-12-19
+
+- Reduce background CPU use by reading process identity and restart markers with shell builtins. Tail Velocity continues to apply live gain changes.
+- Retain service uniqueness, owner identity, the bounded KernelSU query, native health checks and recovery.
+- Include the Whitening fix from the local 0.1.5 build. Retry a busy read-only query twice, 200 ms apart. Other errors still stop the worker.
+- On SM-I610 AZJ2 all five components passed status checks. In two idle samples the suite used 25.11% and 12.61% of one core before and after the update. See the module README for conditions and limits.
+
 ## 0.1.4 - 2026-10-19
 
 - A KernelSU soft restart while the suite is active is now a planned handoff. The supervisor notices the restart (new generation, busy, ready removed or `sys.boot_completed` reset), restores all components and clears its pending marker without a failure guard. The service stage after the restart starts the suite again with the checkbox unchanged.

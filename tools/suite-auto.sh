@@ -58,19 +58,17 @@ start_component() {
 # A KernelSU soft restart writes a new generation, creates busy, removes ready and
 # resets sys.boot_completed. Read-only; no ksud call. START_GEN is the verified
 # generation this worker activated under (Controller Suite only).
-restart_pending() {
- stage=/dev/ksu-restart-stage
- [ "$(getprop sys.boot_completed)" = 1 ] || return 0
- [ ! -e "$stage/busy" ] && [ ! -e "$stage/error" ] || return 0
- [ "$(cat "$stage/ready" 2>/dev/null)" = ready ] || return 0
- [ "$(cat "$stage/generation" 2>/dev/null)" = "$START_GEN" ] || return 0
- return 1
-}
-# Any suite: ksud creates busy and writes a new generation first. BOOT_GEN is the
-# generation present when this worker started (empty without the coordinator).
 restart_started() {
- [ ! -e /dev/ksu-restart-stage/busy ] || return 0
- [ "$(cat /dev/ksu-restart-stage/generation 2>/dev/null)" = "$BOOT_GEN" ] || return 0
+ if [ -n "$START_GEN" ]; then
+  # Both snapshots must describe the same restart. Read the live generation
+  # once, including a recheck of the readiness markers with no child shells.
+  [ "$BOOT_GEN" = "$START_GEN" ] && [ "$(getprop sys.boot_completed)" = 1 ] &&
+   poll_stage "$START_GEN" || return 0
+ else
+  # Steam Link Suite can run without the restart coordinator.
+  [ ! -e /dev/ksu-restart-stage/busy ] || return 0
+  [ "$(cat /dev/ksu-restart-stage/generation 2>/dev/null)" = "$BOOT_GEN" ] || return 0
+ fi
  return 1
 }
 settings() { sh "$MODDIR/settings.sh" get; }
@@ -100,9 +98,16 @@ case "${1:-status}" in
  status) report ;;
  _guard)
   owner=$2 stamp=$3
+  if [ "$SUITE_ID" = gxr_controller_suite ]; then
+   . "$MODDIR/controller-poll.sh" || exit 1
+  fi
   while [ -d "$STATE/worker" ]; do
-   actual=$(sed 's/.*) //' "/proc/$owner/stat" 2>/dev/null | awk '{print $20}')
-   [ "$actual" = "$stamp" ] || break
+   if [ "$SUITE_ID" = gxr_controller_suite ]; then
+    poll_same_process "$owner" "$stamp" || break
+   else
+    actual=$(sed 's/.*) //' "/proc/$owner/stat" 2>/dev/null | awk '{print $20}')
+    [ "$actual" = "$stamp" ] || break
+   fi
    sleep 1
   done
   [ -d "$STATE/worker" ] || exit 0
@@ -147,18 +152,20 @@ case "${1:-status}" in
   START_GEN=
   BOOT_GEN=$(cat /dev/ksu-restart-stage/generation 2>/dev/null || true)
   stamp=$(sed 's/.*) //' "/proc/$$/stat" | awk '{print $20}')
+  # Check payload integrity before the guardian sources it. No owners exist yet.
+  (cd "$MODDIR" && sha256sum -c SHA256SUMS) > "$STATE/checksums.log" || exit 1
   nohup sh "$MODDIR/auto.sh" _guard "$$" "$stamp" > "$STATE/guardian.log" 2>&1 < /dev/null &
   for old in $REPLACES; do
    [ ! -d "/data/adb/modules/$old" ] || [ -f "/data/adb/modules/$old/remove" ] || { fail "Remove superseded module $old before activation"; exit 1; }
   done
   allowed || exit 0
-  (cd "$MODDIR" && sha256sum -c SHA256SUMS) > "$STATE/checksums.log" || exit 1
   prepare_views || exit 1
   if [ ! -f "$MODDIR/settings.conf" ]; then
    settings > "$MODDIR/settings.initial" || exit 1
    mv "$MODDIR/settings.initial" "$MODDIR/settings.conf"
   fi
   if [ "$SUITE_ID" = gxr_controller_suite ]; then
+   . "$MODDIR/controller-poll.sh" || exit 1
    . "$VIEWS/hal-cache-bypass/gate.sh"
    while ! gate; do
     allowed || exit 0
@@ -181,12 +188,16 @@ case "${1:-status}" in
    # Clean exit restores all components and clears auto.pending without a failure
    # guard, so the service stage after the restart starts the suite again.
    # A controller service exit/restart remains a component failure.
-   if restart_started || { [ -n "$START_GEN" ] && restart_pending; }; then
+   if restart_started; then
     echo 'DISABLED - Planned restart: KernelSU restart started; restoring components; preference preserved'
     exit 0
    fi
-   current=$(settings) || exit 1
-   if [ "$current" != "$last" ]; then tune || exit 1; last=$current; fi
+   # Tail Velocity reads and validates settings.conf itself in module-hold.
+   # Only Steam Link Suite needs the supervisor to propagate setting changes.
+   if [ "$SUITE_ID" = gxr_steamlink_suite ]; then
+    current=$(settings) || exit 1
+    if [ "$current" != "$last" ]; then tune || exit 1; last=$current; fi
+   fi
    for component in $START_ORDER; do
     [ ! -f "$VIEWS/$component/disable" ] || { fail "Component $component failed"; exit 1; }
    done

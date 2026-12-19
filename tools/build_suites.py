@@ -32,6 +32,29 @@ def compile_native(source, output, ndk, includes=()):
     run(tc / 'bin/llvm-strip.exe', '--strip-unneeded', output)
 
 
+def controller_polls(component, script):
+    """Specialize only the steady-state loop of the three suite workers.
+    Refuse a changed scaffold instead of silently missing a check or rewriting
+    the distinct startup / restoration paths in the standalone sources.
+    """
+    anchor = b'  ticks=0\n  while allowed; do\n'
+    head, sep, loop = script.partition(anchor)
+    if not sep or anchor in loop:
+        raise ValueError(f'{component}: unexpected polling loop')
+    checks = {
+        b'native_alive "$OWNER" "$OWNER_START" ||': b'poll_owner ||',
+        b'target && [ "$TP:$TS" = "$EXPECTED_TARGET" ] ||': b'poll_controller ||',
+    }
+    if component == 'hal-cache-bypass':
+        checks[b'gate && [ "$GATE_GEN" = "$START_GENERATION" ] ||'] = b'poll_gate ||'
+    for before, after in checks.items():
+        if loop.count(before) != 1:
+            raise ValueError(f'{component}: unexpected control check {before!r}')
+        loop = loop.replace(before, after)
+    # Component views live in <suite>/state/components/<name>.
+    return head + b'  . "$MODDIR/../../../controller-poll.sh" || exit 1\n' + sep + loop
+
+
 def build(args):
     source = ROOT / 'modules' / args.suite
     spec = json.loads((source / 'suite.json').read_text())
@@ -110,6 +133,9 @@ def build(args):
     payload = {p.relative_to(source / 'module').as_posix(): p.read_bytes()
                for p in (source / 'module').rglob('*') if p.is_file()}
     for component, files in packages.items():
+        if args.suite == 'controller-suite' and component in (
+                'controller-whitening', 'controller-timestamp-precision', 'hal-cache-bypass'):
+            files['auto.sh'] = controller_polls(component, files['auto.sh'])
         files.pop('disable', None)
         files['SHA256SUMS'] = ''.join(f'{hashlib.sha256(v).hexdigest()}  {n}\n' for n, v in sorted(files.items()) if n != 'SHA256SUMS').encode()
         payload[f'{component}.files'] = ''.join(n + '\n' for n in sorted(files)).encode()

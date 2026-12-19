@@ -1,6 +1,10 @@
 # haptic-main
 
-## Unreleased
+## 0.5.8 - 2026-12-19
+
+- Support the SM-I610 controller APK 1.1.10.28 on firmware UML2.260301.001.I610UES3AZJ2. Require the exact firmware and APK SHA-256 pair.
+- Retain the previous APK match, JNI and live instruction checks, pulse tuning and recovery behavior.
+- Verified MAIN routing status on AZJ2. No new physical vibration comparison was performed.
 
 ## 0.5.7 - 2026-10-19
 

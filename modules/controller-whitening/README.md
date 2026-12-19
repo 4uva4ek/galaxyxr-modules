@@ -1,4 +1,6 @@
-# Controller Whitening 0.2.0
+# Controller Whitening
+
+**0.2.2 (bundled with Controller Suite 0.1.6 only).** Retry a read-only query twice at 200 ms intervals only on transaction lock contention. Other errors still stop the worker.
 
 > **Deprecated:** included in [controller-suite](../controller-suite/README.md). Update to KernelSU GXR 1.0.11 or later and install the suite. Removed from Sources; historical releases remain available.
 

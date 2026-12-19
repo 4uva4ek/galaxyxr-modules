@@ -28,6 +28,8 @@ See [release validation](../docs/RELEASE-QUALITY-WHITENING-2026-10-13.md).
 
 ## Unreleased
 
+- 0.2.2 (Controller Suite 0.1.6 only). Retry a read-only query twice at 200 ms intervals only on transaction lock contention. Other errors still stop the worker.
+
 - Set module author to `4uva4ek` in source metadata; published archives and update feeds are unchanged.
 
 ## 0.1.4

@@ -64,7 +64,21 @@ target() {
  [ "$(tr '\000' '\n' < "/proc/$TP/cmdline" 2>/dev/null | head -n 1)" = "$SERVICE_PATH" ] || return 1
  TS=$(start_of "$TP") && [ -n "$TS" ]
 }
-query() { timeout 2 "$BIN" "$1" "$2"; }
+query() {
+ # A simultaneous read can temporarily hold the native transaction lock.
+ # Retry only contention. All compatibility and calibration failures are final.
+ tries=0
+ while :; do
+  rc=0
+  out=$(timeout 2 "$BIN" "$1" "$2" 2>&1) || rc=$?
+  if [ "$rc" = 0 ] || [ "$out" != 'ERROR: Transaction/owner lock busy' ] || [ "$tries" -ge 2 ]; then
+   printf '%s\n' "$out"
+   return "$rc"
+  fi
+  tries=$((tries+1))
+  sleep 0.2
+ done
+}
 stock_for_lease() {
  # A vanished exact process cannot retain a private memory patch. Never select
  # its replacement for restoration, even if the numeric PID has been reused.

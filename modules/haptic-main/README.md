@@ -1,9 +1,16 @@
-# Haptic MAIN 0.5.7
+# Haptic MAIN
 
-Current release **0.5.7** includes a stable `updateJson` feed for Manager updates. See [installation from Sources or ZIP](../../docs/INSTALLING-MODULES.md). The package remains automatic-only and installs **DISABLED**.
+**0.5.8** adds support for the SM-I610 controller APK 1.1.10.28 on AZJ2.
+The added APK hash is accepted only for firmware UML2.260301.001.I610UES3AZJ2.
+The original APK remains supported. The JNI library and live instruction
+checks are unchanged. The service reported MAIN with stock amplitude on
+AZJ2. This release does not change pulse tuning. No new physical comparison
+was performed.
 
-Native routing and tuning are unchanged from 0.5.6. This release makes the switch and the
-background worker lighter and re-applies the patch after a sudden Android restart; see
+Current release **0.5.8** includes a stable `updateJson` feed for Manager updates. See [installation from Sources or ZIP](../../docs/INSTALLING-MODULES.md). The package remains automatic-only and installs **DISABLED**.
+
+Native routing and tuning are unchanged from 0.5.6. Version 0.5.7 made the switch and the
+background worker lighter and reapplied the patch after a sudden Android restart; see
 [Load and restarts](#load-and-restarts).
 
 
@@ -15,7 +22,7 @@ See [behavior and validation](../../docs/COLD-BOOT-GUARDS-2026-10-11.md).
 
 Current controls: [Action report and recovery](../../docs/ACTION-REPORT.md).
 
-**Regular release:** [Automatic ZIP](https://github.com/4uva4ek/galaxyxr-modules/releases/download/haptic-main/v0.5.7/gxr-haptic-main-0.5.7-auto.zip).
+**Regular release:** [Automatic ZIP](https://github.com/4uva4ek/galaxyxr-modules/releases/download/haptic-main/v0.5.8/gxr-haptic-main-0.5.8-auto.zip).
 Only the automatic variant is published, shipped disabled. SHA-256 is attached to the release.
 
 A KernelSU module for Galaxy XR SM-I610 that routes standard OpenXR vibration
@@ -94,6 +101,7 @@ Only this exact pair of SHA-256 hashes is supported:
 
 | Original file | SHA-256 |
 | --- | --- |
+| `secxrcontroller.apk` on `UML2.260301.001.I610UES3AZJ2` | `1915453c179e3dd6a7f131b92c38f3a38f22a73299fc5186dacd52236bddc425` |
 | `/product/priv-app/secxrcontroller/secxrcontroller.apk` | `8130b5542c36235eb1e951b9245684299d6a7ddd1a8c95f231e8241e477673cb` |
 | `/system/lib64/libsecxrcontrollerservice_jni.xrcontroller.samsung.so` | `80d45131558b28107cf7e3c9a2c483bce4e2207b934e4f25e951f0fc79d1cd36` |
 
