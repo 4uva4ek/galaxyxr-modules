@@ -1,7 +1,7 @@
 {
-  "version": "0.5.7",
-  "versionCode": 13,
-  "zipUrl": "https://github.com/4uva4ek/galaxyxr-modules/releases/download/haptic-main/v0.5.7/gxr-haptic-main-0.5.7-auto.zip",
+  "version": "0.5.8",
+  "versionCode": 14,
+  "zipUrl": "https://github.com/4uva4ek/galaxyxr-modules/releases/download/haptic-main/v0.5.8/gxr-haptic-main-0.5.8-auto.zip",
   "changelog": "https://raw.githubusercontent.com/4uva4ek/galaxyxr-modules/main/changelogs/haptic-main.md",
-  "sha256": "c0f37b383e5fb8b5d964618cc4b0b2f078adf9d17cafe16cdf617146227ce124"
+  "sha256": "4368cdf355e202e0b214ba191a82b68db59387773747d7910a15653853d12126"
 }
